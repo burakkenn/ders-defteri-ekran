@@ -1,0 +1,91 @@
+{
+const $=i=>document.getElementById(i),e=t=>String(t??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const AD={AAPL:"Apple",NVDA:"Nvidia",JPM:"JPMorgan",XOM:"ExxonMobil",JNJ:"Johnson & Johnson",WMT:"Walmart",KO:"Coca-Cola",CAT:"Caterpillar",DIS:"Disney",NEE:"NextEra",ANT:"Anthropic"};
+const ad=h=>e(AD[h]||h),bir=x=>Math.abs(x).toFixed(1).replace(".",",").replace(",0",""),isa=x=>x<0?"−":"+";
+const para=x=>Math.round(x).toLocaleString("tr-TR")+"\u00a0$",yuz=x=>isa(x/100-100)+"%"+bir(x/100-100),deg=x=>isa(x)+"%"+bir(x);
+const T=g=>new Date(g+"T12:00:00"),uzun=g=>T(g).toLocaleDateString("tr-TR",{day:"numeric",month:"long"}),kisa=g=>T(g).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
+const sakla={al:k=>{try{return localStorage.getItem(k)}catch{return null}},koy:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const S=[["Defterli ekip","defterli","defter",3,""],["Deftersiz ikiz","deftersiz","ikiz",2,"6 4"],["Al ve bekle","albekle","bekle",2.5,"3 3"]];
+let G=[],bas=0,sec=0,imlecCiz=()=>{};
+
+async function coz(kod,p){
+ const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),k=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode(kod)),"AES-GCM",false,["decrypt"]);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b(p.iv)},k,b(p.veri))))}
+async function indir(){
+ try{const r=await fetch("veri.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const p=await r.json();sakla.koy("dd-veri",JSON.stringify(p));return[p,true]}
+ catch{const p=sakla.al("dd-veri");return[p&&JSON.parse(p),false]}}
+
+function satirlar(){
+ const g=G[sec];$("gun").textContent=(sec===G.length-1?"Son kapanış, ":"")+uzun(g.gun);
+ $("satir").innerHTML=S.map(([a,k,c,w,d])=>`<li><svg width="26" height="8"><path d="M1 4H25" stroke="var(--${c})" stroke-width="${w}" stroke-dasharray="${d}"/></svg><b>${a}</b><span class="num">${para(g[k])}</span><span class="num y">${yuz(g[k])}</span></li>`).join("")+
+ `<li><svg width="26" height="14"><rect width="26" height="14" rx="2" fill="var(--maymun)"/></svg><b>Maymunlar</b><span class="num">${para(g.maymun_orta)}</span><span class="num y">${yuz(g.maymun_orta)}</span></li>`}
+function ciz(){
+ const s=$("grafik"),w=s.clientWidth,h=s.clientHeight,N=G.length;if(!w||N<2)return;
+ const v=G.slice(bas),tum=v.flatMap(g=>[g.defterli,g.deftersiz,g.albekle,g.maymun_alt10,g.maymun_ust10]);
+ const ham=(Math.max(...tum)-Math.min(...tum))/4||10,us=10**Math.floor(Math.log10(ham)),ad=[1,2,5,10].map(x=>x*us).find(x=>x>=ham);
+ const lo=Math.floor(Math.min(...tum)/ad)*ad,hi=Math.ceil(Math.max(...tum)/ad)*ad||lo+ad;
+ const X=i=>56+(i-bas)/(N-1-bas)*(w-70),Y=y=>14+(hi-y)/(hi-lo)*(h-44),yol=k=>v.map((g,i)=>(i?"L":"M")+X(i+bas).toFixed(1)+" "+Y(g[k]).toFixed(1)).join("");
+ let o="";for(let y=lo;y<=hi+ad/9;y+=ad)o+=`<path d="M56 ${Y(y)}H${w-14}" stroke="var(--cizgi)" stroke-opacity=".6"/><text x="50" y="${Y(y)+4}" text-anchor="end">${Math.round(y).toLocaleString("tr-TR")}</text>`;
+ o+=`<path d="${yol("maymun_ust10")}${v.map((g,i)=>"L"+X(i+bas)+" "+Y(g.maymun_alt10)).reverse().join("")}Z" fill="var(--maymun)"/>`;
+ (N-bas>4?[bas,Math.round((bas+N-1)/2),N-1]:[bas,N-1]).forEach((i,k,a)=>o+=`<text x="${X(i)}" y="${h-10}" text-anchor="${k?k===a.length-1?"end":"middle":"start"}">${kisa(G[i].gun)}</text>`);
+ for(const[,k,c,b,d]of[...S].reverse())o+=`<path d="${yol(k)}" fill="none" stroke="var(--${c})" stroke-width="${b}" stroke-dasharray="${d}" stroke-linejoin="round"/>`;
+ $("sabit").innerHTML=o;
+ imlecCiz=()=>{$("imlec").innerHTML=`<path d="M${X(sec)} 14V${h-30}" stroke="var(--ink)" stroke-width="1.5"/>`+S.map(([,k,c])=>`<circle cx="${X(sec)}" cy="${Y(G[sec][k])}" r="5" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>`).join("")};
+ imlecCiz()}
+
+function baslik(P){
+ const n=G.length,g=G[n-1],f=n?Math.round(g.defterli-g.deftersiz):0,ders=P.dersler.length+P.silinen.length;
+ const fark=f?`${f>0?"önde":"geride"}`:"";
+ if(!P.kararlar.length)return["Deney daha başlamadı","İlk karar, borsanın açık olduğu ilk gün 15:00’te."];
+ if(!n)return["İlk karar verildi","Sonuç, borsa kapandıktan sonraki ilk çalışmada görünür."];
+ if(!ders)return["Henüz ders çıkarmadılar",`${n}. gün. Defter boşken iki ekip aynı kararı veriyor.`];
+ if(n<60)return["Hüküm vermek için erken",`${n}. gün. İlk ciddi karar 60. işlem gününde.`];
+ const iyi=f>0&&g.defterli>g.albekle&&g.defterli>g.maymun_ust10;
+ return[iyi?"Defter işe yarıyor gibi":f>0?"Defter ikizini geçti, ama bu yetmiyor":"Defter şimdilik işe yaramıyor",`${n}. gün. Tek deney kesin kanıt sayılmaz.`]}
+
+function goster(P,canli){
+ G=P.gecmis;bas=0;sec=G.length-1;const n=G.length,g=G[sec],[a,b]=baslik(P);
+ $("baslik").textContent=a;$("altbaslik").textContent=b;$("para").textContent=para(g?g.defterli:10000);
+ const f=n?Math.round(g.defterli-g.deftersiz):0;
+ $("alt").textContent="Defterli ekip 10.000 sanal dolarla başladı."+(n?f?` İkizinden ${Math.abs(f).toLocaleString("tr-TR")}\u00a0$ ${f>0?"önde":"geride"}.`:" İkiziyle aynı yerde.":"");
+ const u=[P.uyari,canli?"":"İnternete ulaşılamadı, son indirilen sonuçlar gösteriliyor."].filter(Boolean).join(" ");$("uyari").hidden=!u;$("uyari").textContent=u;
+ $("grafikKart").hidden=!n;$("grafik").style.display=n<2?"none":"";$("sure").hidden=n<=30;
+ if(n){satirlar();ciz()}
+ $("paylar").innerHTML=[...Object.entries(P.hisse).sort((x,y)=>y[1]-x[1]).map(([h,y])=>[ad(h),y,""]),["Nakit",P.nakit," n"]].map(([h,y,c])=>`<div class="pay${c}"><span>${h}</span><i style="width:${Math.min(100,y)}%"></i><span class="num">%${bir(y)}</span></div>`).join("");
+ const k=P.ant_kari;$("ant").textContent=n&&S.some(([,x])=>Math.abs(k[x])>=1)?"Anthropic hissesi olmasaydı: "+S.map(([a,x])=>`${a.toLocaleLowerCase("tr-TR")} ${para(g[x]-k[x])}`).join(", ")+".":"";
+ $("guncel").textContent="Son güncelleme: "+new Date(P.guncel).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+ const ders=(d,c="")=>`<div class="ders${c}"><p>${e(d.metin)}</p>${d.tuttu+d.tutmadi?`<div class="oran" aria-hidden="true">${d.tuttu?`<i style="flex:${d.tuttu}"></i>`:"<i hidden></i>"}<i style="flex:${d.tutmadi}"></i></div><div class="cet"><span>${d.tuttu} kez tuttu</span><span>${d.tutmadi} kez tutmadı</span></div>`:`<div class="cet"><span>Yeni ders, henüz sınanmadı</span></div>`}</div>`;
+ $("dersler").innerHTML=[...P.dersler].sort((x,y)=>y.tuttu-y.tutmadi-x.tuttu+x.tutmadi).map(d=>ders(d)).join("")||`<p class="kart bos">Henüz ders yok. İlk dersler, ilk karardan 5 işlem günü sonra çıkabilir.</p>`;
+ $("atilan").hidden=!P.silinen.length;$("eskiler").innerHTML=[...P.silinen].reverse().map(d=>ders(d," eski")).join("");
+ $("gunler").innerHTML=P.kararlar.map((x,i)=>{
+  const is=x.islem.map(t=>{const al=t.hedef>t.once,r=x.sonuc?.[t.h];return`<div class="isl"><span>${ad(t.h)} ${al?"alındı":"satıldı"}: %${bir(t.once)} → %${bir(t.hedef)}</span>${r==null?"":`<span class="num ${Math.abs(r)<.05?"":(r>0)===al?"ok":"no"}">${deg(r)}</span>`}</div>`}).join("")||"Hiçbir şey yapılmadı";
+  return`<details${i?"":" open"}><summary><b><span>${uzun(x.gun)}</span></b>${is}<div class="soft">${x.sonuc?x.islem.length?"Sağdaki sayı: 5 gün sonraki değişim":"5 gün doldu":"5 gün dolmadı"}</div></summary><div class="ko">${x.soz.filter(s=>s[1]).map(([k,m])=>`<div class="soz${k==="GPT"?" g":""}"><strong>${k}</strong>${e(m)}</div>`).join("")}<div class="son"><strong>Ortak karar</strong>${x.islem.map(t=>`<p>${ad(t.h)}: ${e(x.sebep[t.h])}</p>`).join("")||"<p>Aynı fikirde oldukları bir işlem çıkmadı, bekle.</p>"}${x.ders?`<p class="soft">Sonra ne düşündüler: ${e(x.ders)}</p>`:""}</div></div></details>`}).join("")||`<p class="kart bos">Henüz karar yok.</p>`}
+
+const gr=$("grafik");let tutuyor=false,kilit=null,bx=0,by=0,bt=0;
+const git=x=>{const k=gr.getBoundingClientRect(),N=G.length,y=Math.max(bas,Math.min(N-1,Math.round(bas+(x-k.left-56)/(k.width-70)*(N-1-bas))));if(y!==sec){sec=y;imlecCiz();satirlar()}};
+gr.addEventListener("pointerdown",v=>{tutuyor=true;try{gr.setPointerCapture(v.pointerId)}catch{}git(v.clientX)});
+gr.addEventListener("pointermove",v=>{if(tutuyor||v.pointerType==="mouse")git(v.clientX)});
+for(const o of["pointerup","pointercancel"])gr.addEventListener(o,()=>tutuyor=false);
+gr.addEventListener("contextmenu",v=>v.preventDefault());
+// Basili tutunca ya da yana gidince parmak grafikte kalir; hizli dikey hareket sayfayi kaydirir.
+gr.addEventListener("touchstart",v=>{kilit=null;bx=v.touches[0].clientX;by=v.touches[0].clientY;bt=v.timeStamp},{passive:true});
+gr.addEventListener("touchmove",v=>{const d=v.touches[0];if(kilit===null)kilit=v.timeStamp-bt>180||Math.abs(d.clientX-bx)>=Math.abs(d.clientY-by)*.5;if(kilit&&v.cancelable)v.preventDefault()},{passive:false});
+for(const[b,f]of[["b30",()=>Math.max(0,G.length-30)],["btum",()=>0]])$(b).onclick=()=>{bas=f();sec=G.length-1;$("b30").setAttribute("aria-pressed",b==="b30");$("btum").setAttribute("aria-pressed",b==="btum");ciz();satirlar()};
+const nav=[...document.querySelectorAll("nav button")],ana=$("sayfalar"),az=matchMedia("(prefers-reduced-motion:reduce)").matches;
+nav.forEach((b,i)=>b.onclick=()=>ana.scrollTo({left:i*ana.clientWidth,behavior:az?"auto":"smooth"}));
+ana.addEventListener("scroll",()=>{const i=Math.round(ana.scrollLeft/ana.clientWidth);nav.forEach((b,k)=>k===i?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))},{passive:true});
+const ro=new ResizeObserver(ciz);ro.observe(gr);
+
+let sonVeri="",sonCanli=null;
+async function ac(kod,elle){
+ const[p,canli]=await indir();
+ if(!p){$("giris").hidden=false;$("hata").textContent="Sonuçlar indirilemedi. İnterneti kontrol edip tekrar dene.";return}
+ let P;try{P=await coz(kod,p)}catch{$("giris").hidden=false;$("uyg").hidden=true;$("hata").textContent=elle?"Bu anahtar açmadı. Harfleri tekrar kontrol et.":"";return}
+ sakla.koy("dd-kod",kod);$("giris").hidden=true;$("uyg").hidden=false;
+ if(p.veri===sonVeri&&canli===sonCanli)return;sonVeri=p.veri;sonCanli=canli;goster(P,canli)}
+const temiz=x=>x.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,"");
+$("form").addEventListener("submit",v=>{v.preventDefault();$("hata").textContent="";ac(temiz($("kod").value),true)});
+const kayitli=sakla.al("dd-kod");kayitli?ac(kayitli):$("giris").hidden=false;
+document.addEventListener("visibilitychange",()=>{const k=sakla.al("dd-kod");if(!document.hidden&&k)ac(k)});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+}

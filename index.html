@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ders Defteri</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1c26">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;script-src 'self';connect-src 'self'">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="simge-192.png"><link rel="apple-touch-icon" href="simge-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="stil.css"></head><body>
+<div id="giris" hidden><h1>Ders Defteri</h1><p class="soft">Bilgisayarındaki ekran-anahtari.txt dosyasında yazan anahtarı bir kez gir.</p>
+<form id="form"><label for="kod">Anahtar</label><input id="kod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"><button>Aç</button><p id="hata" role="alert" class="no"></p></form></div>
+<div id="uyg" hidden><main id="sayfalar">
+<section id="kasa" aria-label="Kasa"><div class="ic">
+<p id="uyari" class="uyari" hidden></p>
+<div class="bas"><h1 id="baslik"></h1><p class="soft" id="altbaslik"></p><div id="para" class="num"></div><p id="alt" class="soft"></p></div>
+<div class="kart" id="grafikKart"><div class="ust"><span class="soft" id="gun"></span><div class="sec" id="sure" role="group" aria-label="Süre"><button id="b30" aria-pressed="false">30 gün</button><button id="btum" aria-pressed="true">Tümü</button></div></div>
+<svg id="grafik" role="img" aria-label="Kasaların zaman içindeki değeri. Aynı değerler alttaki listede yazıyor."><g id="sabit" font-size="13" fill="var(--soft)"></g><g id="imlec"></g></svg>
+<ul id="satir"></ul></div>
+<h2>Kasada ne var?</h2><div id="paylar" class="kart"></div>
+<p class="soft" id="ant"></p><p class="soft" id="guncel"></p>
+</div></section>
+<section id="defter" aria-label="Defter"><div class="ic"><div class="bas"><h1>Öğrendikleri</h1><p class="soft">En fazla 20 ders durur. Tutmayanlar zamanla atılır.</p></div>
+<div id="dersler"></div><div id="atilan" hidden><h2>Atılan dersler</h2><div id="eskiler"></div></div></div></section>
+<section id="karar" aria-label="Kararlar"><div class="ic"><div class="bas"><h1>Günlük kararlar</h1><p class="soft">GPT ve Claude ne konuştu, sonunda ne yaptı, 5 gün sonra ne oldu?</p></div><div id="gunler"></div></div></section>
+</main>
+<nav aria-label="Sayfalar">
+<button data-s="kasa" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 18l6-7 4 4 8-10"/></svg>Kasa</button>
+<button data-s="defter"><svg viewBox="0 0 24 24"><path d="M6 3h13v18H6zM6 3v18M3 8h5M3 16h5M11 9h5M11 13h5"/></svg>Defter</button>
+<button data-s="karar"><svg viewBox="0 0 24 24"><path d="M3 4h12v9H8l-4 3v-3H3zM18 9h3v9h-1v3l-4-3h-6v-2"/></svg>Kararlar</button>
+</nav></div>
+<script src="uygulama.js"></script></body></html>
