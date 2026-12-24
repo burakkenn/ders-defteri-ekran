@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i),e=t=>String(t??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const AD={AAPL:"Apple",NVDA:"Nvidia",JPM:"JPMorgan",XOM:"ExxonMobil",JNJ:"Johnson & Johnson",WMT:"Walmart",KO:"Coca-Cola",CAT:"Caterpillar",DIS:"Disney",NEE:"NextEra",ANT:"Anthropic"};
-const ad=h=>e(AD[h]||h),bir=x=>Math.abs(x).toFixed(1).replace(".",",").replace(",0",""),isa=x=>x<0?"−":"+";
+const ad=h=>e(AD[h]||h),bir=x=>Math.abs(x).toFixed(1).replace(".",",").replace(",0",""),isa=x=>Math.abs(x)<.05?"":x<0?"−":"+";
 const para=x=>Math.round(x).toLocaleString("tr-TR")+"\u00a0$",yuz=x=>isa(x/100-100)+"%"+bir(x/100-100),deg=x=>isa(x)+"%"+bir(x);
 const T=g=>new Date(g+"T12:00:00"),uzun=g=>T(g).toLocaleDateString("tr-TR",{day:"numeric",month:"long"}),kisa=g=>T(g).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
 const sakla={al:k=>{try{return localStorage.getItem(k)}catch{return null}},koy:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
