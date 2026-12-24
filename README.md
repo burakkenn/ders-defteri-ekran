@@ -1,3 +1,3 @@
-# Ders Defteri ekranı
+# Botcoin ekranı
 
 Bu depoda yalnızca ekran var. `veri.json` şifrelidir ve anahtarı burada değildir.
