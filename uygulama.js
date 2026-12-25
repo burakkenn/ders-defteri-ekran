@@ -5,7 +5,7 @@ const ad=h=>e(AD[h]||h),bir=x=>Math.abs(x).toFixed(1).replace(".",",").replace("
 const para=x=>Math.round(x).toLocaleString("tr-TR")+"\u00a0$",yuz=x=>isa(x/100-100)+"%"+bir(x/100-100),deg=x=>isa(x)+"%"+bir(x);
 const T=g=>new Date(g+"T12:00:00"),uzun=g=>T(g).toLocaleDateString("tr-TR",{day:"numeric",month:"long"}),kisa=g=>T(g).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
 const sakla={al:k=>{try{return localStorage.getItem(k)}catch{return null}},koy:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-const S=[["Defterli ekip","defterli","defter",3,""],["Deftersiz ikiz","deftersiz","ikiz",2,"6 4"],["Al ve bekle","albekle","bekle",2.5,"3 3"]];
+const S=[["Öğrenen ekip","defterli","defter",3,""],["Sabit defter","sabit","sabit",2.5,"10 4"],["Deftersiz ekip","deftersiz","ikiz",2,"6 4"],["Al ve bekle","albekle","bekle",2.5,"3 3"]];
 let G=[],bas=0,sec=0,imlecCiz=()=>{};
 
 async function coz(kod,p){
@@ -21,7 +21,7 @@ function satirlar(){
  `<li><svg width="26" height="14"><rect width="26" height="14" rx="2" fill="var(--maymun)"/></svg><b>Maymunlar</b><span class="num">${para(g.maymun_orta)}</span><span class="num y">${yuz(g.maymun_orta)}</span></li>`}
 function ciz(){
  const s=$("grafik"),w=s.clientWidth,h=s.clientHeight,N=G.length;if(!w||N<2)return;
- const v=G.slice(bas),tum=v.flatMap(g=>[g.defterli,g.deftersiz,g.albekle,g.maymun_alt10,g.maymun_ust10]);
+ const v=G.slice(bas),tum=v.flatMap(g=>[...S.map(s=>g[s[1]]),g.maymun_alt10,g.maymun_ust10]);
  const ham=(Math.max(...tum)-Math.min(...tum))/4||10,us=10**Math.floor(Math.log10(ham)),ad=[1,2,5,10].map(x=>x*us).find(x=>x>=ham);
  const lo=Math.floor(Math.min(...tum)/ad)*ad,hi=Math.ceil(Math.max(...tum)/ad)*ad||lo+ad;
  const X=i=>56+(i-bas)/(N-1-bas)*(w-70),Y=y=>14+(hi-y)/(hi-lo)*(h-44),yol=k=>v.map((g,i)=>(i?"L":"M")+X(i+bas).toFixed(1)+" "+Y(g[k]).toFixed(1)).join("");
@@ -34,14 +34,13 @@ function ciz(){
  imlecCiz()}
 
 function baslik(P){
- const n=G.length,g=G[n-1],f=n?Math.round(g.defterli-g.deftersiz):0,ders=P.dersler.length+P.silinen.length;
- const fark=f?`${f>0?"önde":"geride"}`:"";
+ const n=G.length,g=G[n-1],f=n?Math.round(g.defterli-g.sabit):0,ders=[...P.dersler,...P.silinen].some(d=>!d.kaynak);
  if(!P.kararlar.length)return["Deney daha başlamadı","İlk karar, borsanın açık olduğu ilk gün 15:00’te."];
  if(!n)return["İlk karar verildi","Sonuç, borsa kapandıktan sonraki ilk çalışmada görünür."];
- if(!ders)return["Henüz ders çıkarmadılar",`${n}. gün. Defter boşken iki ekip aynı kararı veriyor.`];
+ if(!ders)return["Henüz yeni ders çıkmadı",`${n}. gün. Öğrenen ekip şimdilik başlangıç dersleriyle oynuyor.`];
  if(n<60)return["Hüküm vermek için erken",`${n}. gün. İlk ciddi karar 60. işlem gününde.`];
  const iyi=f>0&&g.defterli>g.albekle&&g.defterli>g.maymun_ust10;
- return[iyi?"Defter işe yarıyor gibi":f>0?"Defter ikizini geçti, ama bu yetmiyor":"Defter şimdilik işe yaramıyor",`${n}. gün. Tek deney kesin kanıt sayılmaz.`]}
+ return[iyi?"Öğrenmek işe yarıyor gibi":f>0?"Öğrenen ekip önde, ama bu yetmiyor":"Öğrenmek şimdilik işe yaramıyor",`${n}. gün. Tek deney kesin kanıt sayılmaz.`]}
 
 function haberler(H){
  $("haberAlt").textContent=H?`${uzun(H.gun)} taraması. Şirketler ve rakipleri ne yaptı?`:"Şirketler ve rakipleri ne yaptı? Her gün 12:00’de taranır.";
@@ -58,8 +57,8 @@ function haberler(H){
 function goster(P,canli){
  G=P.gecmis;bas=0;sec=G.length-1;const n=G.length,g=G[sec],[a,b]=baslik(P);
  $("baslik").textContent=a;$("altbaslik").textContent=b;$("para").textContent=para(g?g.defterli:10000);
- const f=n?Math.round(g.defterli-g.deftersiz):0;
- $("alt").textContent="Defterli ekip 10.000 sanal dolarla başladı."+(n?f?` İkizinden ${Math.abs(f).toLocaleString("tr-TR")}\u00a0$ ${f>0?"önde":"geride"}.`:" İkiziyle aynı yerde.":"");
+ const f=n?Math.round(g.defterli-g.sabit):0;
+ $("alt").textContent="Öğrenen ekip 10.000 sanal dolarla başladı."+(n?f?` Sabit defterin ${Math.abs(f).toLocaleString("tr-TR")}\u00a0$ ${f>0?"önünde":"gerisinde"}.`:" Sabit defterle aynı yerde.":"");
  const u=[P.uyari,canli?"":"İnternete ulaşılamadı, son indirilen sonuçlar gösteriliyor."].filter(Boolean).join(" ");$("uyari").hidden=!u;$("uyari").textContent=u;
  $("grafikKart").hidden=!n;$("grafik").style.display=n<2?"none":"";$("sure").hidden=n<=30;
  if(n){satirlar();ciz()}
@@ -67,17 +66,18 @@ function goster(P,canli){
  const k=P.ant_kari;$("ant").textContent=n&&S.some(([,x])=>Math.abs(k[x])>=1)?"Anthropic hissesi olmasaydı: "+S.map(([a,x])=>`${a.toLocaleLowerCase("tr-TR")} ${para(g[x]-k[x])}`).join(", ")+".":"";
  $("guncel").textContent="Son güncelleme: "+new Date(P.guncel).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
  const kay=d=>d.kaynak==="kitap"?`Makaleden: ${e(d.makale)}`:d.kaynak==="yakin"?"2026 haziran-aralık eğitiminden":d.kaynak?"Yapay dönem eğitiminden":"Canlı kararlardan";
- const ders=(d,c="")=>`<div class="ders${c}"><p>${e(d.metin)}</p><div class="kay">${kay(d)}</div>${d.tuttu+d.tutmadi?`<div class="oran" aria-hidden="true">${d.tuttu?`<i style="flex:${d.tuttu}"></i>`:"<i hidden></i>"}<i style="flex:${d.tutmadi}"></i></div><div class="cet"><span>${d.tuttu} kez tuttu</span><span>${d.tutmadi} kez tutmadı</span></div>`:`<div class="cet"><span>Yeni ders, henüz sınanmadı</span></div>`}</div>`;
+ const ders=(d,c="")=>`<div class="ders${c}"><p>${e(d.metin)}</p><div class="kay">${kay(d)}${d.neden==="yer acildi"?", yeni derse yer açmak için çıkarıldı":""}</div>${d.tuttu+d.tutmadi?`<div class="oran" aria-hidden="true">${d.tuttu?`<i style="flex:${d.tuttu}"></i>`:"<i hidden></i>"}<i style="flex:${d.tutmadi}"></i></div><div class="cet"><span>${d.tuttu} kez tuttu</span><span>${d.tutmadi} kez tutmadı</span></div>`:`<div class="cet"><span>Yeni ders, henüz sınanmadı</span></div>`}</div>`;
  $("dersler").innerHTML=[...P.dersler].sort((x,y)=>y.tuttu-y.tutmadi-x.tuttu+x.tutmadi).map(d=>ders(d)).join("")||`<p class="kart bos">Henüz ders yok. İlk dersler, ilk karardan 5 işlem günü sonra çıkabilir.</p>`;
  $("atilan").hidden=!P.silinen.length;$("eskiler").innerHTML=[...P.silinen].reverse().map(d=>ders(d," eski")).join("");
   haberler(P.haber);
+  const YOK={piyasa:"piyasa araştırması",sirket:"şirket araştırması",deger:"Claude’un değerlendirmesi",soru:"GPT’nin soruları",cevap:"soruların cevabı"},SOZ=["GPT’nin taslağı","Claude’un itirazları","GPT’nin son sözü"];
   const ara=a=>{if(!a)return"";const b=[["Piyasa",a.piyasa],...Object.entries(a.sirket).map(([h,x])=>[ad(h),x])].filter(x=>x[1].length),n=b.reduce((t,x)=>t+x[1].length,0);
-  if(!n)return`<p class="soft">O gün internet araştırması yapılamadı.</p>`;
-  const ek=a.eksik.map(k=>k==="gpt"?"Genel piyasa araştırması":"Şirket araştırması").join(" ve ");
-  return`<details class="ar"><summary><b>Karardan önce ${n} haber okudular</b></summary>${ek?`<p class="soft">${ek} o gün yapılamadı.</p>`:""}${b.map(([k,x])=>`<h3>${k}</h3>${x.map(y=>`<p>${e(y.bulgu)} <span class="soft">${/^\d{4}-\d\d-\d\d$/.test(y.tarih)?kisa(y.tarih)+", ":""}${e(y.kaynak)}</span></p>`).join("")}`).join("")}</details>`};
+  const ek=a.eksik.map(k=>YOK[k]).join(", "),dg=Object.entries(a.deger).filter(([,x])=>x.lehte||x.aleyhte),kn=y=>`<span class="soft">${/^\d{4}-\d\d-\d\d$/.test(y.tarih)?kisa(y.tarih)+", ":""}${e(y.kaynak)}</span>`;
+  if(!n&&!dg.length)return`<p class="soft">O gün internet araştırması yapılamadı.</p>`;
+  return`<details class="ar"><summary><b>Claude karardan önce ne buldu?</b></summary>${ek?`<p class="soft">O gün eksik kalan: ${ek}.</p>`:""}${b.map(([k,x])=>`<h3>${k}</h3>${x.map(y=>`<p>${e(y.bulgu)} ${kn(y)}</p>`).join("")}`).join("")}</details>${a.soru.length?`<details class="ar"><summary><b>GPT ${a.soru.length} soru sordu</b></summary>${a.soru.map(q=>`<h3>${e(q.soru)}</h3><p>${q.cevap?`${e(q.cevap.bulgu)} ${kn(q.cevap)}`:`<span class="soft">Claude güvenilir bir cevap bulamadı.</span>`}</p>`).join("")}</details>`:""}${dg.length?`<details class="ar"><summary><b>Claude’un artıları ve eksileri</b></summary>${dg.map(([h,x])=>`<h3>${ad(h)}</h3>${x.lehte?`<p><b class="ok">Artısı:</b> ${e(x.lehte)}</p>`:""}${x.aleyhte?`<p><b class="no">Eksisi:</b> ${e(x.aleyhte)}</p>`:""}`).join("")}</details>`:""}`};
  $("gunler").innerHTML=P.kararlar.map((x,i)=>{
   const is=x.islem.map(t=>{const al=t.hedef>t.once,r=x.sonuc?.[t.h];return`<div class="isl"><span>${ad(t.h)} ${al?"alındı":"satıldı"}: %${bir(t.once)} → %${bir(t.hedef)}</span>${r==null?"":`<span class="num ${Math.abs(r)<.05?"":(r>0)===al?"ok":"no"}">${deg(r)}</span>`}</div>`}).join("")||"Hiçbir şey yapılmadı";
-  return`<details${i?"":" open"}><summary><b><span>${uzun(x.gun)}</span></b>${is}<div class="soft">${x.sonuc?x.islem.length?"Sağdaki sayı: 5 gün sonraki değişim":"5 gün doldu":"5 gün dolmadı"}</div></summary><div class="ko">${ara(x.arastirma)}${x.soz.filter(s=>s[1]).map(([k,m])=>`<div class="soz${k==="GPT"?" g":""}"><strong>${k}</strong>${e(m)}</div>`).join("")}<div class="son"><strong>Ortak karar</strong>${x.islem.map(t=>`<p>${ad(t.h)}: ${e(x.sebep[t.h])}</p>`).join("")||"<p>Aynı fikirde oldukları bir işlem çıkmadı, bekle.</p>"}${x.ders?`<p class="soft">Sonra ne düşündüler: ${e(x.ders)}</p>`:""}</div></div></details>`}).join("")||`<p class="kart bos">Henüz karar yok.</p>`}
+  return`<details${i?"":" open"}><summary><b><span>${uzun(x.gun)}</span></b>${is}<div class="soft">${x.sonuc?x.islem.length?"Sağdaki sayı: 5 gün sonraki değişim":"5 gün doldu":"5 gün dolmadı"}</div></summary><div class="ko">${ara(x.arastirma)}${x.soz.map(([k,m],i)=>`<div class="soz${k==="GPT"?" g":""}"><strong>${SOZ[i]}</strong>${e(m)}</div>`).join("")}<div class="son"><strong>GPT’nin kararı</strong>${x.islem.map(t=>`<p>${ad(t.h)}: ${e(x.sebep[t.h])}</p>`).join("")||"<p>Bugün alım satım yok, bekle.</p>"}${x.ders?`<p class="soft">Sonra ne düşündüler: ${e(x.ders)}</p>`:""}</div></div></details>`}).join("")||`<p class="kart bos">Henüz karar yok.</p>`}
 
 const gr=$("grafik");let tutuyor=false,kilit=null,bx=0,by=0,bt=0;
 const git=x=>{const k=gr.getBoundingClientRect(),N=G.length,y=Math.max(bas,Math.min(N-1,Math.round(bas+(x-k.left-56)/(k.width-70)*(N-1-bas))));if(y!==sec){sec=y;imlecCiz();satirlar()}};
