@@ -39,7 +39,7 @@ details[open] summary b::after{content:"Kapat"}
 .soz.g{margin-left:auto;background:var(--g);border-radius:16px 16px 4px}.soz strong{display:block;font-size:14px}
 .son{border-top:1px solid var(--cizgi);margin-top:14px;padding-top:10px}
 .ok{color:var(--iyi);font-weight:600}.no{color:var(--kirmizi);font-weight:600}
-nav{height:64px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--cizgi);background:var(--kart)}
+nav{height:64px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--cizgi);background:var(--kart)}
 nav button{border:0;background:none;color:var(--soft);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;display:grid;place-content:center;justify-items:center;gap:2px}
 nav button[aria-current=page]{color:var(--vurgu);font-weight:700}nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--vurgu);outline-offset:-3px}
@@ -59,3 +59,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 .ko .ar:not([open])>summary b::after{content:"Oku"}.ko .ar[open]{padding-bottom:12px}
 .ar h3{font-size:16px;font-weight:600;margin:14px 0 2px}.ar p{font-size:15px;margin:0 0 8px}
 .ko .ar[open]>summary b::after{content:"Gizle"}
+.hb summary b::after{content:"Oku"}.hb[open] summary b::after{content:"Kapat"}
+.hb h3{font-size:16px;font-weight:600;margin:16px 0 4px}.hb .ko h3:first-child{margin-top:0}.hb .ko p{font-size:15px;margin:0 0 8px;overflow-wrap:anywhere}.hb .ko p b{font-weight:600}
+.hb a{color:var(--soft);display:inline-block;padding:4px 0;margin:-4px 0}
+.gir{border-top:1px solid var(--cizgi);padding:12px 0 4px}.gir .oran{margin:10px 0 6px}.gir .oran i+i{background:var(--g)}.gir .cet{margin:0 0 8px}

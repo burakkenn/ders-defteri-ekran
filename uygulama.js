@@ -43,6 +43,18 @@ function baslik(P){
  const iyi=f>0&&g.defterli>g.albekle&&g.defterli>g.maymun_ust10;
  return[iyi?"Defter işe yarıyor gibi":f>0?"Defter ikizini geçti, ama bu yetmiyor":"Defter şimdilik işe yaramıyor",`${n}. gün. Tek deney kesin kanıt sayılmaz.`]}
 
+function haberler(H){
+ $("haberAlt").textContent=H?`${uzun(H.gun)} taraması. Şirketler ve rakipleri ne yaptı?`:"Şirketler ve rakipleri ne yaptı? Her gün 12:00’de taranır.";
+ if(!H){$("haberler").innerHTML=`<p class="kart bos">Henüz tarama yok.</p>`;return}
+ const gorus={MANTIKLI:"mantıklı",KARISIK:"kararsızım",MANTIKSIZ:"mantıksız"},son={TUTTU:`<span class="ok">Tuttu</span>`,TUTMADI:`<span class="no">Tutmadı</span>`},k=H.karne;
+ const kay=u=>{try{const a=new URL(u);return/^https?:$/.test(a.protocol)?`<a href="${e(a.href)}" target="_blank" rel="noopener noreferrer">${e(a.hostname.replace(/^www\./,""))}</a>`:""}catch{return""}};
+ const olay=(x,kim)=>`<p>${kim?`<b>${e(kim)}:</b> `:""}${e(x.ne)} <span class="soft">${kisa(x.tarih)}, ${kay(x.kaynak)}</span></p>`;
+ const gir=x=>`<div class="gir"><b>${e(x.kim)}: ${e(x.ne)}</b><div class="oran" aria-hidden="true"><i style="flex:${x.tutma_ihtimali}"></i><i style="flex:${100-x.tutma_ihtimali}"></i></div><div class="cet"><span>Tutma ihtimali %${x.tutma_ihtimali}</span><span>${son[x.durum]||"Claude: "+(gorus[x.gorus]||"")}</span></div><p>${e(x.neden)}</p>${x.son?`<p><b>Son gelişme:</b> ${e(x.son.kanit)} <span class="soft">${kisa(x.son.gun)}, ${kay(x.son.kaynak)}</span></p>`:""}<p class="soft">Nasıl anlarız: ${e(x.olcut)} Kontrol: ${uzun(x.kontrol)} ${x.kontrol.slice(0,4)}.</p></div>`;
+ $("haberler").innerHTML=`<div class="kart" style="margin:0 0 10px"><b>${k.acik} girişim izleniyor</b><p class="soft" style="margin:2px 0 0">${k.biten?`${k.biten} tanesi sonuçlandı, Claude ${k.bilinen} tanesini bildi.`:"Henüz hiçbirinin sonucu belli değil. Belli oldukça Claude’un kaçını bildiği burada yazacak."}</p></div>${H.eksik.length?`<p class="soft">Bugün taranamayan: ${H.eksik.map(ad).join(", ")}</p>`:""}`+
+ H.sirket.map((s,i)=>{const n=[s.haber.length?s.haber.length+" haber":"yeni haber yok",s.rakip.length?s.rakip.length+" rakip haberi":"",s.girisim.length?s.girisim.length+" girişim":""].filter(Boolean).join(", ");
+  const ic=(s.haber.length?"<h3>Haberler</h3>"+s.haber.map(x=>olay(x)).join(""):"")+(s.rakip.length?"<h3>Rakipleri ne yaptı?</h3>"+s.rakip.map(x=>olay(x,x.kim)).join(""):"")+(s.girisim.length?"<h3>Bu girişim tutar mı?</h3>"+s.girisim.map(gir).join(""):"");
+  return`<details class="hb"${i?"":" open"}><summary><b><span>${ad(s.h)}</span></b><div class="isl"><span class="soft">${n}</span>${s.bes==null?"":`<span class="num">5 gün ${deg(s.bes)}</span>`}</div></summary><div class="ko">${ic||`<p class="soft">Önemli yeni gelişme bulunamadı.</p>`}</div></details>`}).join("")}
+
 function goster(P,canli){
  G=P.gecmis;bas=0;sec=G.length-1;const n=G.length,g=G[sec],[a,b]=baslik(P);
  $("baslik").textContent=a;$("altbaslik").textContent=b;$("para").textContent=para(g?g.defterli:10000);
@@ -58,6 +70,7 @@ function goster(P,canli){
  const ders=(d,c="")=>`<div class="ders${c}"><p>${e(d.metin)}</p><div class="kay">${kay(d)}</div>${d.tuttu+d.tutmadi?`<div class="oran" aria-hidden="true">${d.tuttu?`<i style="flex:${d.tuttu}"></i>`:"<i hidden></i>"}<i style="flex:${d.tutmadi}"></i></div><div class="cet"><span>${d.tuttu} kez tuttu</span><span>${d.tutmadi} kez tutmadı</span></div>`:`<div class="cet"><span>Yeni ders, henüz sınanmadı</span></div>`}</div>`;
  $("dersler").innerHTML=[...P.dersler].sort((x,y)=>y.tuttu-y.tutmadi-x.tuttu+x.tutmadi).map(d=>ders(d)).join("")||`<p class="kart bos">Henüz ders yok. İlk dersler, ilk karardan 5 işlem günü sonra çıkabilir.</p>`;
  $("atilan").hidden=!P.silinen.length;$("eskiler").innerHTML=[...P.silinen].reverse().map(d=>ders(d," eski")).join("");
+  haberler(P.haber);
   const ara=a=>{if(!a)return"";const b=[["Piyasa",a.piyasa],...Object.entries(a.sirket).map(([h,x])=>[ad(h),x])].filter(x=>x[1].length),n=b.reduce((t,x)=>t+x[1].length,0);
   if(!n)return`<p class="soft">O gün internet araştırması yapılamadı.</p>`;
   const ek=a.eksik.map(k=>k==="gpt"?"Genel piyasa araştırması":"Şirket araştırması").join(" ve ");
